@@ -1,0 +1,13 @@
+[package]
+name = "ibkr-cli"
+version = "0.1.0"
+description = "Probe harness for the IBKR TWS API: poke a TWS/IB Gateway instance and inspect wire frames"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ibkr-wire = { path = "../ibkr-wire" }
+anyhow = { workspace = true }
+clap = { workspace = true }
