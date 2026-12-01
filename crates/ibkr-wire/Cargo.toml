@@ -1,0 +1,11 @@
+[package]
+name = "ibkr-wire"
+version = "0.1.0"
+description = "Sans-IO wire protocol for the Interactive Brokers TWS API: framing, field codec, handshake, and message envelopes"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
