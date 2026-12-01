@@ -72,10 +72,10 @@ After TCP connect the client sends `API\0` plus a frame containing its supported
 
 ## Upstream tracking
 
-IB distributes the official SDK as versioned zips under a license that prohibits redistribution, so this repo contains **no IB code**. Upstream releases are mirrored in a private repo (one tagged commit per release); diffs between tags drive parity work here. Protocol constants in `ibkr-wire/src/consts.rs` carry provenance comments naming the upstream version they were verified against (currently **API 10.50.01**).
+IB distributes the official SDK as versioned archives. The SDK terms vary by release. This repository implements the protocol independently and keeps IB source and schemas out of public artifacts under the [clean-room ADR](docs/adr/0001-clean-room.md). Upstream releases are mirrored in a private repo (one tagged commit per release); diffs between tags drive parity work here. Protocol constants in `ibkr-wire/src/consts.rs` carry provenance comments naming the upstream version they were verified against (currently **API 10.50.01**).
 
 ## License
 
 MIT OR Apache-2.0.
 
-This is an independent implementation of a publicly observable network protocol. It contains no Interactive Brokers source code. This project is **not affiliated with Interactive Brokers Group, Inc.**; "Interactive Brokers", "IBKR", "TWS" and related marks belong to their owners and are used descriptively. Use of the TWS API is governed by your agreement with IB — notably, the API is licensed for managing your own IB account, not for redistribution or commercial resale.
+This is an independent implementation of a publicly observable network protocol. It contains no Interactive Brokers source code. This project is **not affiliated with Interactive Brokers Group, Inc.**; "Interactive Brokers", "IBKR", "TWS" and related marks belong to their owners and are used descriptively. Use of the TWS API and IB data is governed by the applicable agreements and entitlements. See the [clean-room ADR](docs/adr/0001-clean-room.md) for SDK licensing by release.

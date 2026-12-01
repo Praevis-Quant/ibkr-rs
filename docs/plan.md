@@ -28,7 +28,7 @@ The Coordinator merges PRs after checks pass on the proposed head. A future rele
 
 | Decision | Options | Recommendation |
 | --- | --- | --- |
-| SDK and protobuf sources | Original descriptions from documented and observed wire facts, or seek a license review and explicit permission for vendor artifacts. | Keep the public crate independent. Review the selected SDK terms before any reuse proposal. |
+| SDK and protobuf sources | Original descriptions from documented and observed wire facts, or review the applicable GPL or earlier SDK terms and seek approval for any vendor artifact reuse. | Keep the public crate independent. Review the selected SDK terms before any reuse proposal. |
 | Supported versions and dependencies | Target one paper Gateway build first, or scope several Gateway/TWS builds early. Decide generator, protobuf runtime and exact versions before adding them. | Start with one available build, synthetic cases around each evidenced gate, and a dependency approval PR with exact pins. |
 | Paper access and what-if | Defer all PC probes, or approve one bounded read-only paper capture when ready. Decide preview-only what-if separately. | Keep the current deferral. When ready, approve handshake and first read-only slice together. Keep what-if out of that capture. |
 | Flex, market data and WSH | Start with existing access, approve a scoped Flex report check later, or approve new subscriptions after confirming costs and usage rights. | Start with existing paper entitlements. Review Flex costs and scope after the typed client. Defer paid quote and WSH packages. |
