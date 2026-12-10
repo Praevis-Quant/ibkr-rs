@@ -17,6 +17,7 @@ pub mod error;
 pub mod fields;
 pub mod frame;
 pub mod handshake;
+pub mod legacy;
 pub mod message;
 
 pub use error::WireError;

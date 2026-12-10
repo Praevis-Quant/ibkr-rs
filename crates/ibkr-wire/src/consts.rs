@@ -32,8 +32,16 @@ pub const MIN_SERVER_VER_PROTOBUF: u32 = 201;
 /// At/above this server version, START_API carries an optional-capabilities field.
 pub const MIN_SERVER_VER_OPTIONAL_CAPABILITIES: u32 = 72;
 
+// Legacy error layout and outbound SDK switches observed in TWS API 10.50.01.
+// The outbound switches describe the SDK's choice, not Gateway acceptance.
+pub(crate) const MIN_SERVER_VER_REJECT_DETAIL: u32 = 166;
+pub(crate) const MIN_SERVER_VER_ERROR_TIME: u32 = 194;
+pub(crate) const SDK_PROTO_MANAGED_ACCOUNTS: u32 = 207;
+pub(crate) const SDK_PROTO_CURRENT_TIME: u32 = 213;
+
 /// Outbound (client -> gateway) message ids.
 pub mod out {
+    pub const REQ_MANAGED_ACCTS: u32 = 17;
     pub const REQ_CURRENT_TIME: u32 = 49;
     pub const START_API: u32 = 71;
 }
