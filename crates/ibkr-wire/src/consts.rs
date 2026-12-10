@@ -16,7 +16,9 @@ pub const MIN_CLIENT_VER: u32 = 100;
 /// We advertise the same ceiling; per-feature gates decide what we actually use.
 pub const MAX_CLIENT_VER: u32 = 226;
 
-/// Maximum frame payload length (16 MiB - 1).
+/// Maximum payload size accepted and emitted by this library (16 MiB - 1).
+/// The limit is based on the TWS API 10.50.01 SDK message-size observation
+/// recorded for the initial wire codec. The four-byte prefix is excluded.
 pub const MAX_MSG_LEN: usize = 0x00FF_FFFF;
 
 /// Inbound/outbound protobuf messages carry `legacy_id + PROTOBUF_MSG_ID_OFFSET`.
