@@ -66,7 +66,8 @@ impl ServerHello {
 /// Parse the first frame the server sends (two fields: version, connection time).
 pub fn parse_server_hello(payload: &[u8]) -> Result<ServerHello, WireError> {
     let mut r = FieldReader::new(payload);
-    let server_version = r.next_int()? as u32;
+    let server_version = u32::try_from(r.next_int()?)
+        .map_err(|_| WireError::InvalidField("server version is outside the u32 range".into()))?;
     let connection_time = r.next_str()?.to_owned();
     Ok(ServerHello { server_version, connection_time })
 }

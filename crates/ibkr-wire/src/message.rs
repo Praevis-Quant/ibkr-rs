@@ -53,14 +53,13 @@ pub fn decode_envelope(mode: CodecMode, payload: &[u8]) -> Result<Envelope<'_>, 
             }
         }
         CodecMode::AsciiId => {
-            let mut r = FieldReader::new(payload);
-            let id = r.next_int()? as u32;
-            let consumed = payload.len()
-                - match payload.iter().position(|&b| b == 0) {
-                    Some(pos) => payload.len() - pos - 1,
-                    None => 0,
-                };
-            let body = &payload[consumed..];
+            let separator = payload.iter().position(|&b| b == 0)
+                .ok_or(WireError::Truncated("ASCII message ID requires a NUL terminator"))?;
+            let id = std::str::from_utf8(&payload[..separator])
+                .ok()
+                .and_then(|value| value.parse::<u32>().ok())
+                .ok_or_else(|| WireError::InvalidField("invalid ASCII message ID".into()))?;
+            let body = &payload[separator + 1..];
             Ok(Envelope { raw_msg_id: id, msg_id: id, payload: Payload::Fields(body) })
         }
     }
