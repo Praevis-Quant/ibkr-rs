@@ -10,7 +10,7 @@
 | `prost-build` | `=0.13.5` | Apache-2.0 | Host-only tooling in a separate regeneration package. It invokes `protoc` and pulls in descriptor handling, parsing and graph utilities. No `build.rs` in the library. [Prost build manifest][build] · [Prost build docs][build-docs] |
 | `protoc` | Protobuf release `v34.1` | BSD-3-Clause | Host executable used only to regenerate from our schemas. Pin the platform archive by SHA-256 and supply its binary with `PROTOC`. [Release assets][protoc] · [License][protoc-license] |
 
-Prost 0.13.5 declares Rust 1.71.1. The workspace declares Rust 1.75. Prost 0.14.6 declares Rust 1.85, so adopting it would require an explicit compatibility decision. The 0.13.5 dependency graph with this workspace's lockfile and the compiler/generator pairing remain **check**. [0.13.5 workspace manifest][msrv-old] · [0.14.6 workspace manifest][msrv-new]
+Prost 0.13.5 declares Rust 1.71.1. The workspace declares Rust 1.75. Prost 0.14.6 declares Rust 1.85, so adopting it would require an explicit compatibility decision. The implementation verifies the locked workspace on Rust 1.75 without a compiler and checks the generator/compiler pairing on Linux and Windows. [0.13.5 workspace manifest][msrv-old] · [0.14.6 workspace manifest][msrv-new]
 
 Candidate compiler archives for the two initial verification hosts, from the official release asset metadata:
 
