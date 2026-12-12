@@ -1,0 +1,256 @@
+// Independently authored from wire facts. See docs/protocol/protobuf.md.
+syntax = "proto3";
+
+package ibkr.readonly.v1;
+
+// Connection startup, clock, and status events.
+message StartSession {
+  optional int32 client_id = 1;
+  optional string capabilities = 2;
+}
+
+message QueryTime {}
+message ServerTime { optional int64 unix_seconds = 1; }
+
+message QueryManagedAccounts {}
+message ManagedAccounts { optional string comma_separated = 1; }
+
+message NextOrderId { optional int32 order_id = 1; }
+
+message ServerError {
+  optional int32 request_or_order_id = 1;
+  optional int64 timestamp_millis = 2;
+  optional int32 code = 3;
+  optional string text = 4;
+  optional string reject_detail_json = 5;
+}
+
+// Account summary and positions.
+message SubscribeAccountSummary {
+  optional int32 request_id = 1;
+  optional string account_group = 2;
+  optional string comma_separated_tags = 3;
+}
+
+message StopAccountSummary { optional int32 request_id = 1; }
+
+message AccountValue {
+  optional int32 request_id = 1;
+  optional string account_id = 2;
+  optional string tag = 3;
+  optional string value = 4;
+  optional string currency = 5;
+}
+
+message AccountSummaryEnd { optional int32 request_id = 1; }
+
+message SubscribePositions {}
+message StopPositions {}
+
+message Position {
+  optional string account_id = 1;
+  Instrument instrument = 2;
+  optional string quantity = 3;
+  optional double average_cost = 4;
+}
+
+message PositionEnd {}
+
+// Execution history. Quantities represented as text remain exact.
+message QueryExecutions {
+  optional int32 request_id = 1;
+  ExecutionCriteria criteria = 2;
+}
+
+message ExecutionCriteria {
+  optional int32 client_id = 1;
+  optional string account_id = 2;
+  optional string time = 3;
+  optional string symbol = 4;
+  optional string security_type = 5;
+  optional string exchange = 6;
+  optional string side = 7;
+  optional int32 last_n_days = 8;
+  repeated int32 dates = 9;
+}
+
+message ExecutionDetails {
+  optional int32 request_id = 1;
+  Instrument instrument = 2;
+  Fill fill = 3;
+}
+
+message ExecutionDetailsEnd { optional int32 request_id = 1; }
+
+message Fill {
+  optional int32 order_id = 1;
+  optional string execution_id = 2;
+  optional string time = 3;
+  optional string account_id = 4;
+  optional string exchange = 5;
+  optional string side = 6;
+  optional string quantity = 7;
+  optional double price = 8;
+  optional int64 permanent_id = 9;
+  optional int32 client_id = 10;
+  optional bool liquidation = 11;
+  optional string cumulative_quantity = 12;
+  optional double average_price = 13;
+  optional string order_reference = 14;
+  optional string economic_value_rule = 15;
+  optional double economic_value_multiplier = 16;
+  optional string model_code = 17;
+  optional int32 last_liquidity = 18;
+  optional bool pending_price_revision = 19;
+  optional string submitter = 20;
+  optional int32 option_exercise_or_lapse = 21;
+}
+
+message ExecutionFees {
+  optional string execution_id = 1;
+  optional double commission_and_fees = 2;
+  optional string currency = 3;
+  optional double realized_pnl = 4;
+  optional double bond_yield = 5;
+  optional string yield_redemption_date = 6;
+}
+
+// Contract lookup and option-chain metadata.
+message QueryContractDetails {
+  optional int32 request_id = 1;
+  Instrument instrument = 2;
+}
+
+message StopContractDetails { optional int32 request_id = 1; }
+
+message ContractDetails {
+  optional int32 request_id = 1;
+  Instrument instrument = 2;
+  InstrumentDetails details = 3;
+}
+
+message ContractDetailsEnd { optional int32 request_id = 1; }
+
+message Instrument {
+  optional int32 contract_id = 1;
+  optional string symbol = 2;
+  optional string security_type = 3;
+  optional string expiry_or_contract_month = 4;
+  optional double strike = 5;
+  optional string option_right = 6;
+  optional double multiplier = 7;
+  optional string exchange = 8;
+  optional string primary_exchange = 9;
+  optional string currency = 10;
+  optional string local_symbol = 11;
+  optional string trading_class = 12;
+  optional string security_id_type = 13;
+  optional string security_id = 14;
+  optional string description = 15;
+  optional string issuer_id = 16;
+  DeltaNeutralLeg delta_neutral_leg = 17;
+  optional bool include_expired = 18;
+  optional string combination_description = 19;
+  repeated CombinationLeg combination_legs = 20;
+  optional string last_trade_date = 21;
+}
+
+message DeltaNeutralLeg {
+  optional int32 contract_id = 1;
+  optional double delta = 2;
+  optional double price = 3;
+}
+
+message CombinationLeg {
+  optional int32 contract_id = 1;
+  optional int32 ratio = 2;
+  optional string action = 3;
+  optional string exchange = 4;
+  optional int32 open_close = 5;
+  optional int32 short_sale_slot = 6;
+  optional string designated_location = 7;
+  optional int32 exemption_code = 8;
+  optional double price = 9;
+}
+
+message InstrumentDetails {
+  optional string market_name = 1;
+  optional string minimum_tick = 2;
+  optional string order_types = 3;
+  optional string valid_exchanges = 4;
+  optional int32 price_magnifier = 5;
+  optional int32 underlying_contract_id = 6;
+  optional string long_name = 7;
+  optional string contract_month = 8;
+  optional string industry = 9;
+  optional string category = 10;
+  optional string subcategory = 11;
+  optional string timezone_id = 12;
+  optional string trading_hours = 13;
+  optional string liquid_hours = 14;
+  optional string economic_value_rule = 15;
+  optional double economic_value_multiplier = 16;
+  map<string, string> security_ids = 17;
+  optional int32 aggregation_group = 18;
+  optional string underlying_symbol = 19;
+  optional string underlying_security_type = 20;
+  optional string market_rule_ids = 21;
+  optional string real_expiration_date = 22;
+  optional string stock_type = 23;
+  optional string minimum_size = 24;
+  optional string size_increment = 25;
+  optional string suggested_size_increment = 26;
+  // Fund metadata (27–43) is outside the first contract slice.
+  optional string cusip = 44;
+  optional string issue_date = 45;
+  optional string ratings = 46;
+  optional string bond_type = 47;
+  optional double coupon = 48;
+  optional string coupon_type = 49;
+  optional bool convertible = 50;
+  optional bool callable = 51;
+  optional bool putable = 52;
+  optional string description_suffix = 53;
+  optional string next_option_date = 54;
+  optional string next_option_type = 55;
+  optional bool next_option_partial = 56;
+  optional string bond_notes = 57;
+  repeated EligibilityIssue eligibility_issues = 58;
+  // Event contract metadata (59–61) is outside the first contract slice.
+  optional string minimum_algo_size = 62;
+  optional string last_price_precision = 63;
+  optional string last_size_precision = 64;
+  optional string settlement_method = 65;
+}
+
+message EligibilityIssue {
+  optional string id = 1;
+  optional string description = 2;
+}
+
+message QueryOptionChain {
+  optional int32 request_id = 1;
+  optional string underlying_symbol = 2;
+  optional string futures_options_exchange = 3;
+  optional string underlying_security_type = 4;
+  optional int32 underlying_contract_id = 5;
+}
+
+message OptionChain {
+  optional int32 request_id = 1;
+  optional string exchange = 2;
+  optional int32 underlying_contract_id = 3;
+  optional string trading_class = 4;
+  optional string multiplier = 5;
+  repeated string expirations = 6;
+  repeated double strikes = 7;
+}
+
+message OptionChainEnd { optional int32 request_id = 1; }
+
+message SetMarketDataType { optional int32 kind = 1; }
+
+message MarketDataType {
+  optional int32 request_id = 1;
+  optional int32 kind = 2;
+}

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/ibkr-wire", "crates/ibkr-cli"]
+members = ["crates/ibkr-wire", "crates/ibkr-cli", "crates/ibkr-proto"]
+exclude = ["tools/proto-gen"]
 
 [workspace.package]
 edition = "2021"
