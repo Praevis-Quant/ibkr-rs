@@ -1,0 +1,56 @@
+name: Protobuf
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generated:
+    name: Generated protobuf (${{ matrix.os }})
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            archive: protoc-34.1-linux-x86_64.zip
+            sha256: af27ea66cd26938fe48587804ca7d4817457a08350021a1c6e23a27ccc8c6904
+            executable: protoc
+          - os: windows-latest
+            archive: protoc-34.1-win64.zip
+            sha256: 6d7ebdc75e9c1f0026d4fb28f17ef1d0aae77d36744d83a9e052d79ba493724f
+            executable: protoc.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Verify generated source
+        shell: bash
+        env:
+          PROTOC_ARCHIVE: ${{ matrix.archive }}
+          PROTOC_SHA256: ${{ matrix.sha256 }}
+          PROTOC_EXECUTABLE: ${{ matrix.executable }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.85.1 --profile minimal
+          tool_dir=$(mktemp -d)
+          trap 'rm -rf -- "$tool_dir"' EXIT
+          curl --fail --location --retry 3 \
+            "https://github.com/protocolbuffers/protobuf/releases/download/v34.1/$PROTOC_ARCHIVE" \
+            --output "$tool_dir/protoc.zip"
+          printf '%s  %s\n' "$PROTOC_SHA256" "$tool_dir/protoc.zip" | sha256sum --check
+          unzip -q "$tool_dir/protoc.zip" -d "$tool_dir"
+          compiler="$tool_dir/bin/$PROTOC_EXECUTABLE"
+          if [[ $RUNNER_OS == Windows ]]; then
+            compiler=$(cygpath -m "$compiler")
+          fi
+          PROTOC="$compiler" bash tools/proto-gen/regenerate.sh --check
+  test:
+    name: Workspace tests without protoc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Test declared Rust minimum with an unusable PROTOC path
+        run: |
+          rustup toolchain install 1.75.0 --profile minimal
+          PROTOC=/does-not-exist cargo +1.75.0 test --workspace --locked

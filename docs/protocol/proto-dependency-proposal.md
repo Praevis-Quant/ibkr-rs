@@ -1,6 +1,6 @@
 # ibkr-proto dependency proposal
 
-**Decision pending Joey's approval.** Recommend Prost with an explicitly invoked maintainer generator. Check generated Rust from independently authored schemas into `ibkr-proto`. Normal builds would compile that Rust with the Prost runtime and derives. Maintainers would install the pinned compiler only to regenerate or verify the output.
+**Approved by Joey on 2026-12-12.** Use Prost with an explicitly invoked maintainer generator. Check generated Rust from independently authored schemas into `ibkr-proto`. Normal builds would compile that Rust with the Prost runtime and derives. Maintainers would install the pinned compiler only to regenerate or verify the output.
 
 ## Proposed exact versions
 
@@ -34,7 +34,7 @@ Candidate compiler archives for the two initial verification hosts, from the off
 | Hand-write a std-only codec for a fixed subset | No external dependencies. We would own varints, wire types, skipping unknown fields, bounds and presence handling. Suitable for limited fixture experiments. |
 | Defer protobuf | No build change. Legacy coverage ends where the SDK switches encoders until Gateway evidence establishes whether it will accept legacy frames. |
 
-Approval would cover the three proposed version pins and generation approach. The resolved graph and verification belong in the implementation PR. This proposal changes documentation only.
+Approval covers the three version pins and generation approach. See the [schema and regeneration guide](protobuf.md) for the implementation.
 
 [prost]: https://github.com/tokio-rs/prost/blob/v0.13.5/prost/Cargo.toml
 [build]: https://github.com/tokio-rs/prost/blob/v0.13.5/prost-build/Cargo.toml

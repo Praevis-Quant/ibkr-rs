@@ -1,0 +1,11 @@
+[package]
+name = "ibkr-proto"
+version = "0.1.0"
+description = "Protobuf message types for the read-only TWS API"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+prost = { version = "=0.13.5", default-features = false, features = ["derive", "std"] }
