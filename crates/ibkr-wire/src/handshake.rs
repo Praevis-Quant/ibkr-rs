@@ -37,6 +37,14 @@ impl CodecMode {
     }
 }
 
+pub(crate) fn check_server_version(server_version: u32) -> Result<(), WireError> {
+    if (MIN_CLIENT_VER..=MAX_CLIENT_VER).contains(&server_version) {
+        Ok(())
+    } else {
+        Err(WireError::UnsupportedServerVersion(server_version))
+    }
+}
+
 /// Bytes to send immediately after TCP connect: magic + version-range frame.
 pub fn client_hello(connect_options: Option<&str>) -> Result<Vec<u8>, WireError> {
     let mut range = format!("v{MIN_CLIENT_VER}..{MAX_CLIENT_VER}");

@@ -1,11 +1,11 @@
 //! Typed, read-only messages using the legacy field layout.
 
 use crate::consts::{
-    in_, out, MAX_CLIENT_VER, MIN_CLIENT_VER, MIN_SERVER_VER_ERROR_TIME,
-    MIN_SERVER_VER_REJECT_DETAIL, SDK_PROTO_CURRENT_TIME, SDK_PROTO_MANAGED_ACCOUNTS,
+    in_, out, MIN_SERVER_VER_ERROR_TIME, MIN_SERVER_VER_REJECT_DETAIL, SDK_PROTO_ACCOUNT_REQUESTS,
+    SDK_PROTO_CURRENT_TIME,
 };
 use crate::fields::FieldReader;
-use crate::handshake::build_legacy_frame;
+use crate::handshake::{build_legacy_frame, check_server_version};
 use crate::{CodecMode, Envelope, Payload, WireError};
 
 /// An explicit request for a read-only legacy response.
@@ -22,10 +22,10 @@ impl LegacyRequest {
     /// protobuf, return an unsupported error. Gateway behavior for legacy
     /// requests above that threshold still needs verification.
     pub fn encode(self, server_version: u32) -> Result<Vec<u8>, WireError> {
-        check_version(server_version)?;
+        check_server_version(server_version)?;
         let (id, protobuf_switch) = match self {
             Self::CurrentTime => (out::REQ_CURRENT_TIME, SDK_PROTO_CURRENT_TIME),
-            Self::ManagedAccounts => (out::REQ_MANAGED_ACCTS, SDK_PROTO_MANAGED_ACCOUNTS),
+            Self::ManagedAccounts => (out::REQ_MANAGED_ACCTS, SDK_PROTO_ACCOUNT_REQUESTS),
         };
         if server_version >= protobuf_switch {
             return Err(WireError::LegacyRequestUnavailable { id, server_version });
@@ -87,7 +87,7 @@ pub fn decode_legacy_response<'a>(
     server_version: u32,
     envelope: &Envelope<'a>,
 ) -> Result<LegacyResponse<'a>, WireError> {
-    check_version(server_version)?;
+    check_server_version(server_version)?;
     let Payload::Fields(body) = envelope.payload else {
         return Err(WireError::ExpectedLegacyFields);
     };
@@ -135,14 +135,6 @@ pub fn decode_legacy_response<'a>(
         ));
     }
     Ok(response)
-}
-
-fn check_version(server_version: u32) -> Result<(), WireError> {
-    if (MIN_CLIENT_VER..=MAX_CLIENT_VER).contains(&server_version) {
-        Ok(())
-    } else {
-        Err(WireError::UnsupportedServerVersion(server_version))
-    }
 }
 
 fn read_integer<T: std::str::FromStr>(
