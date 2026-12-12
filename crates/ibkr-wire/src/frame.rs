@@ -8,11 +8,19 @@ use crate::error::WireError;
 
 /// Append one frame (length prefix + payload) to `buf`.
 pub fn write_frame(buf: &mut Vec<u8>, payload: &[u8]) -> Result<(), WireError> {
-    if payload.len() > MAX_MSG_LEN {
-        return Err(WireError::FrameTooLarge(payload.len()));
+    write_frame_parts(buf, &[payload])
+}
+
+pub(crate) fn write_frame_parts(buf: &mut Vec<u8>, parts: &[&[u8]]) -> Result<(), WireError> {
+    let len = parts.iter().fold(0usize, |len, part| len.saturating_add(part.len()));
+    if len > MAX_MSG_LEN {
+        return Err(WireError::FrameTooLarge(len));
     }
-    buf.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-    buf.extend_from_slice(payload);
+    buf.reserve(4 + len);
+    buf.extend_from_slice(&(len as u32).to_be_bytes());
+    for part in parts {
+        buf.extend_from_slice(part);
+    }
     Ok(())
 }
 

@@ -10,6 +10,12 @@ Every row's wire interoperability is **check**. In particular, inbound protobuf 
 - `v` means a legacy body version field. `v=1` denotes a known literal. `s` is the negotiated server version. Gates below the workspace minimum (s100) are historical. The protobuf column gives the outbound SDK's switch only. A payload's protobuf field tags are outside this catalogue.
 - Results that arrive separately may interleave. A finite request ends at its matching end event. Account summary and positions can continue sending updates after the initial end event until cancelled. An execution report may be followed by fees identified by execution ID. A market-data type callback refers to a ticker subscription. It has no separate completion event for setting the session's preferred type. [IB account summary][summary] · [IB positions][positions] · [IB execution details][executions] · [IB fees][fees] · [IB market-data types][market]
 
+## Protobuf envelopes
+
+Use `ibkr_wire::protobuf::ProtoRequest::write_frame` to append an encoded protobuf body. It checks the negotiated version against the SDK send gate for the selected operation, then writes the big-endian length and offset ID. The body codec and field validation belong to the caller. For the clock and managed-account requests, `LegacyRequest` can encode the legacy forms below their respective protobuf send gates. Startup uses ID 71 and its protobuf form starts at s213. [IB protobuf startup][start]
+
+Use `read_frame` followed by `decode_server_envelope` on receipt. In s201+ sessions the envelope distinguishes legacy and protobuf per message. Pass a protobuf body to the matching message type by normalized ID. A bond detail response uses the same protobuf body as a contract detail response. Incoming switch thresholds are **check**, so the decoder classifies actual IDs without inferring an inbound gate from an outbound one.
+
 ## Session and account messages
 
 | Direction | ID | API event or request | Ordered legacy body | Gates and evidence |
@@ -87,3 +93,4 @@ Below s164 the first field is `v`. From s164 use the version-6 layout without a 
 [contracts]: https://www.interactivebrokers.com/docs/tws-api/doc/contracts/details
 [chains]: https://www.interactivebrokers.com/docs/tws-api/doc/contracts/option-chains
 [market]: https://www.interactivebrokers.com/docs/tws-api/doc/md/delayed-data
+[start]: https://www.interactivebrokers.com/docs/tws-api/protobuf/start-api-request

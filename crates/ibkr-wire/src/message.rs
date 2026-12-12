@@ -3,7 +3,7 @@
 use crate::consts::PROTOBUF_MSG_ID_OFFSET;
 use crate::error::WireError;
 use crate::fields::FieldReader;
-use crate::handshake::CodecMode;
+use crate::handshake::{check_server_version, CodecMode};
 
 /// Payload of one inbound frame, borrowed from the read buffer.
 #[derive(Debug)]
@@ -31,6 +31,18 @@ impl<'a> Envelope<'a> {
             Payload::Proto(_) => None,
         }
     }
+}
+
+/// Decode a frame payload using the negotiated server version.
+///
+/// In binary-ID mode the ID identifies the payload encoding, including in
+/// mixed sessions. Per-message inbound switch versions remain unverified.
+pub fn decode_server_envelope(
+    server_version: u32,
+    payload: &[u8],
+) -> Result<Envelope<'_>, WireError> {
+    check_server_version(server_version)?;
+    decode_envelope(CodecMode::for_server_version(server_version), payload)
 }
 
 /// Decode the envelope of one inbound frame payload.
