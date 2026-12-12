@@ -39,10 +39,13 @@ jobs:
             "https://github.com/protocolbuffers/protobuf/releases/download/v34.1/$PROTOC_ARCHIVE" \
             --output "$tool_dir/protoc.zip"
           printf '%s  %s\n' "$PROTOC_SHA256" "$tool_dir/protoc.zip" | sha256sum --check
-          unzip -q "$tool_dir/protoc.zip" -d "$tool_dir"
           compiler="$tool_dir/bin/$PROTOC_EXECUTABLE"
           if [[ $RUNNER_OS == Windows ]]; then
+            export PROTOC_VERIFY_DIR=$(cygpath -w "$tool_dir")
+            powershell.exe -NoProfile -NonInteractive -Command               '$ErrorActionPreference = "Stop"; Expand-Archive -LiteralPath (Join-Path $env:PROTOC_VERIFY_DIR "protoc.zip") -DestinationPath $env:PROTOC_VERIFY_DIR'
             compiler=$(cygpath -m "$compiler")
+          else
+            unzip -q "$tool_dir/protoc.zip" -d "$tool_dir"
           fi
           PROTOC="$compiler" bash tools/proto-gen/regenerate.sh --check
   test:
